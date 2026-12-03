@@ -1,165 +1,353 @@
 
--- ==========================================
--- APPNEXA DATABASE
--- Owner: Koushik Mali
--- ==========================================
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0F131E">
+<title>APPNEXA | Build Your Digital Future</title>
+<meta name="description" content="APPNEXA builds professional Android, iOS and web applications for businesses in India.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+ --bg:#0F131E;--surface:#171B27;--card:#1B1F2B;
+ --blue:#2563EB;--light:#B4C5FF;--purple:#6001D1;
+ --text:#DFE2F2;--muted:#A4A9BA;--border:#343949;
+ --green:#10B981;--radius:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Ubuntu,sans-serif;line-height:1.6}
+a{text-decoration:none;color:inherit}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.container{width:min(1180px,92%);margin:auto}
+header{position:sticky;top:0;z-index:50;background:#0f131eef;border-bottom:1px solid var(--border);backdrop-filter:blur(15px)}
+nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{font-family:"Space Grotesk";font-size:27px;font-weight:700;letter-spacing:-1px}
+.logo span{color:#6591FF}
+.navlinks{display:flex;gap:25px;align-items:center}
+.navlinks a{font-size:14px;color:var(--muted)}
+.navlinks a:hover{color:white}
+.btn{border:0;border-radius:8px;padding:12px 19px;font-weight:700;display:inline-flex;justify-content:center;align-items:center;gap:8px;transition:.2s}
+.btn-primary{background:var(--blue);color:white}
+.btn-primary:hover{background:#3977F7;transform:translateY(-2px)}
+.btn-outline{border:1px solid var(--border);background:transparent;color:white}
+.btn-outline:hover{border-color:var(--light)}
+.menu-btn{display:none;background:none;border:0;color:white;font-size:25px}
+.hero{padding:100px 0 90px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#263e7738,transparent 65%)}
+.eyebrow{display:inline-block;padding:7px 13px;border:1px solid #5269a0;border-radius:30px;color:var(--light);font-size:12px;letter-spacing:1px;margin-bottom:25px}
+h1,h2,h3{font-family:"Space Grotesk";line-height:1.2}
+.hero h1{font-size:clamp(38px,7vw,68px);max-width:850px;margin:0 auto 22px;letter-spacing:-2px}
+.gradient{background:linear-gradient(90deg,#70A0FF,#C49AFF);background-clip:text;color:transparent}
+.hero p{max-width:650px;margin:0 auto 30px;color:var(--muted);font-size:17px}
+.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.trust{margin-top:50px;color:var(--muted);font-size:13px}
+section{padding:78px 0}
+.section-head{text-align:center;margin-bottom:42px}
+.section-head h2{font-size:clamp(29px,4vw,42px);margin-bottom:12px}
+.section-head p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:var(--surface);border:1px solid var(--border);padding:25px;border-radius:var(--radius)}
+.card:hover{border-color:#526da8;transform:translateY(-3px);transition:.2s}
+.icon{width:48px;height:48px;border-radius:12px;background:#2563eb25;display:grid;place-items:center;font-size:24px;margin-bottom:20px}
+.card h3{font-size:20px;margin-bottom:10px}
+.card p{font-size:14px;color:var(--muted)}
+.price{font-family:"Space Grotesk";font-size:35px;font-weight:700;margin:18px 0}
+.price small{font-family:Ubuntu;font-size:13px;color:var(--muted);font-weight:400}
+.features{list-style:none;margin:20px 0 25px}
+.features li{padding:7px 0;font-size:14px;color:var(--muted)}
+.features li:before{content:"✓";color:var(--green);margin-right:10px}
+.featured{border-color:#7550CF;background:linear-gradient(145deg,#241b3a,var(--surface) 60%)}
+.tag{display:inline-block;background:#6001D1;color:white;border-radius:30px;padding:5px 10px;font-size:11px}
+.demo{min-height:170px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#202d50,#30204d);border-radius:10px;margin-bottom:18px;font-size:35px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;text-align:center}
+.step-number{margin:0 auto 15px;width:45px;height:45px;border-radius:50%;display:grid;place-items:center;background:var(--blue);font-weight:bold}
+.cta{background:linear-gradient(120deg,#17284c,#281849);border:1px solid #43517b;border-radius:20px;text-align:center;padding:55px 20px}
+.cta h2{font-size:35px;margin-bottom:15px}
+.cta p{color:var(--muted);margin-bottom:25px}
+form{display:grid;gap:14px}
+.field{width:100%;padding:13px 14px;background:#0F131E;border:1px solid var(--border);border-radius:8px;color:white;outline:none}
+.field:focus{border-color:var(--light)}
+textarea.field{min-height:110px;resize:vertical}
+.form-wrap{max-width:650px;margin:auto}
+.notice{font-size:13px;color:var(--muted);margin-top:12px}
+footer{border-top:1px solid var(--border);padding:40px 0;color:var(--muted);font-size:13px}
+.footer-row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:#000b;z-index:100;display:none;align-items:center;justify-content:center;padding:18px}
+.modal.open{display:flex}
+.modal-box{width:min(440px,100%);background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:25px;max-height:90vh;overflow:auto}
+.modal-head{display:flex;justify-content:space-between;margin-bottom:20px}
+.close{background:none;border:0;color:white;font-size:25px}
+#toast{position:fixed;bottom:20px;right:20px;background:#252b3b;border:1px solid var(--border);padding:14px 20px;border-radius:10px;display:none;z-index:200}
+@media(max-width:800px){
+ .navlinks{display:none;position:absolute;top:76px;left:0;width:100%;padding:20px;background:var(--surface);flex-direction:column}
+ .navlinks.show{display:flex}
+ .menu-btn{display:block}
+ .grid{grid-template-columns:1fr 1fr}
+ .steps{grid-template-columns:1fr 1fr}
+}
+@media(max-width:520px){
+ .grid{grid-template-columns:1fr}
+ .hero{padding:70px 0}
+ section{padding:58px 0}
+ .steps{grid-template-columns:1fr 1fr}
+ .cta h2{font-size:27px}
+}
+</style>
+</head>
+<body>
 
-create extension if not exists pgcrypto;
+<header>
+ <div class="container">
+  <nav>
+   <a class="logo" href="#">APP<span>NEXA</span></a>
+   <div class="navlinks" id="navlinks">
+    <a href="#services">Services</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#demos">Demo apps</a>
+    <a href="#process">How it works</a>
+    <a href="#contact">Contact</a>
+    <button class="btn btn-outline" onclick="openModal('loginModal')">Login</button>
+   </div>
+   <button class="menu-btn" onclick="document.getElementById('navlinks').classList.toggle('show')">☰</button>
+  </nav>
+ </div>
+</header>
 
--- CUSTOMER PROFILES
-create table if not exists public.profiles (
- id uuid primary key references auth.users(id) on delete cascade,
- full_name text,
- email text,
- role text not null default 'customer'
- check (role in ('customer','admin')),
- created_at timestamptz default now()
-);
+<main>
+<section class="hero">
+ <div class="container">
+  <span class="eyebrow">YOUR DIGITAL FUTURE STARTS HERE</span>
+  <h1>Turn Your Business Idea Into A <span class="gradient">Digital Reality.</span></h1>
+  <p>We build professional Android apps, iOS applications and business websites to help Indian businesses grow online.</p>
+  <div class="actions">
+   <a href="#pricing" class="btn btn-primary">Explore Packages →</a>
+   <a href="#contact" class="btn btn-outline">Request a Quote</a>
+  </div>
+  <div class="trust">Designed for startups · Shops · Clinics · Restaurants · Enterprises</div>
+ </div>
+</section>
 
--- CUSTOMER PROJECTS
-create table if not exists public.projects (
- id uuid primary key default gen_random_uuid(),
- customer_id uuid not null references auth.users(id) on delete cascade,
- project_name text not null,
- service text,
- plan text,
- description text,
- status text not null default 'pending'
- check (status in ('pending','approved','in_progress','testing','completed','cancelled')),
- quoted_amount numeric(12,2),
- created_at timestamptz default now(),
- updated_at timestamptz default now()
-);
+<section id="services">
+ <div class="container">
+  <div class="section-head"><h2>What we build</h2><p>Everything your business needs to go digital.</p></div>
+  <div class="grid">
+   <article class="card"><div class="icon">📱</div><h3>Android Applications</h3><p>Custom Android applications designed around your business and customers.</p></article>
+   <article class="card"><div class="icon">🍎</div><h3>iOS Applications</h3><p>Modern iPhone applications with clean interfaces and useful features.</p></article>
+   <article class="card"><div class="icon">🌐</div><h3>Business Websites</h3><p>Responsive websites for brands, businesses, services and online stores.</p></article>
+   <article class="card"><div class="icon">🛒</div><h3>E-commerce</h3><p>Online stores with product catalogs, cart and order management.</p></article>
+   <article class="card"><div class="icon">⚙️</div><h3>Business Automation</h3><p>Automate repetitive business workflows and save valuable time.</p></article>
+   <article class="card"><div class="icon">🎨</div><h3>UI/UX Design</h3><p>Professional app and website designs focused on customer experience.</p></article>
+  </div>
+ </div>
+</section>
 
--- QUOTATION REQUESTS
-create table if not exists public.leads (
- id uuid primary key default gen_random_uuid(),
- name text not null,
- email text not null,
- phone text not null,
- service text not null,
- message text,
- status text not null default 'new'
- check (status in ('new','contacted','converted','closed')),
- created_at timestamptz default now()
-);
+<section id="pricing">
+ <div class="container">
+  <div class="section-head"><h2>Simple, transparent pricing</h2><p>Choose a starting package for your project.</p></div>
+  <div class="grid">
+   <article class="card">
+    <h3>Starter</h3><p>For individuals and small businesses.</p>
+    <div class="price">₹4,999 <small>/ starting price</small></div>
+    <ul class="features"><li>Basic business website</li><li>Mobile responsive design</li><li>Up to 5 sections</li><li>Contact form</li><li>Basic support</li></ul>
+    <button class="btn btn-outline" style="width:100%" onclick="selectPlan('Starter',4999)">Order Starter Plan</button>
+   </article>
+   <article class="card featured">
+    <span class="tag">POPULAR</span><h3 style="margin-top:15px">Professional</h3><p>For growing businesses.</p>
+    <div class="price">₹9,999 <small>/ starting price</small></div>
+    <ul class="features"><li>Professional website</li><li>Advanced responsive UI</li><li>Up to 10 sections</li><li>Database integration ready</li><li>Priority support</li></ul>
+    <button class="btn btn-primary" style="width:100%" onclick="selectPlan('Professional',9999)">Order Professional Plan</button>
+   </article>
+   <article class="card">
+    <h3>Premium</h3><p>For advanced business projects.</p>
+    <div class="price">₹19,999 <small>/ starting price</small></div>
+    <ul class="features"><li>Custom project design</li><li>Advanced functionality</li><li>Database integration</li><li>Admin dashboard setup</li><li>Priority project support</li></ul>
+    <button class="btn btn-outline" style="width:100%" onclick="selectPlan('Premium',19999)">Order Premium Plan</button>
+   </article>
+  </div>
+  <p class="notice">Prices are starting estimates, not guaranteed final quotations. Hosting, domain, third-party services, app store fees and taxes may be additional. Final scope and price are confirmed before work begins.</p>
+ </div>
+</section>
 
--- AUTOMATIC CUSTOMER PROFILE
-create or replace function public.handle_new_user()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
- insert into public.profiles(id,full_name,email)
- values (
-  new.id,
-  new.raw_user_meta_data ->> 'full_name',
-  new.email
- );
- return new;
-end;
-$$;
+<section id="demos">
+ <div class="container">
+  <div class="section-head"><h2>Explore demo concepts</h2><p>Examples of digital products we can build.</p></div>
+  <div class="grid">
+   <article class="card"><div class="demo">🛍️</div><h3>Shopping App</h3><p>Product browsing and online shopping experience.</p></article>
+   <article class="card"><div class="demo">🍔</div><h3>Food Ordering</h3><p>Restaurant menu and food ordering experience.</p></article>
+   <article class="card"><div class="demo">🏥</div><h3>Clinic Booking</h3><p>Appointment and service booking experience.</p></article>
+  </div>
+  <p class="notice" style="text-align:center">These are sample concepts, not currently published applications.</p>
+ </div>
+</section>
 
-drop trigger if exists on_auth_user_created on auth.users;
+<section id="process">
+ <div class="container">
+  <div class="section-head"><h2>How it works</h2><p>A simple process from idea to launch.</p></div>
+  <div class="steps">
+   <div><div class="step-number">01</div><h3>Share your idea</h3><p class="notice">Tell us what you want to build.</p></div>
+   <div><div class="step-number">02</div><h3>Get a quotation</h3><p class="notice">Review scope, price and timeline.</p></div>
+   <div><div class="step-number">03</div><h3>Development</h3><p class="notice">We develop and test the project.</p></div>
+   <div><div class="step-number">04</div><h3>Launch</h3><p class="notice">Receive your agreed deliverables.</p></div>
+  </div>
+ </div>
+</section>
 
-create trigger on_auth_user_created
-after insert on auth.users
-for each row execute procedure public.handle_new_user();
+<section id="contact">
+ <div class="container">
+  <div class="section-head"><h2>Let's build something great</h2><p>Tell us about your project. We'll get back to you.</p></div>
+  <div class="card form-wrap">
+   <form id="quoteForm">
+    <input class="field" name="name" placeholder="Your full name" required>
+    <input class="field" name="email" type="email" placeholder="Email address" required>
+    <input class="field" name="phone" type="tel" placeholder="Phone number" required>
+    <select class="field" name="service" required>
+     <option value="">Select a service</option>
+     <option>Android Application</option><option>iOS Application</option>
+     <option>Business Website</option><option>E-commerce</option>
+     <option>Business Automation</option><option>Other</option>
+    </select>
+    <textarea class="field" name="message" placeholder="Describe your project..." required></textarea>
+    <button class="btn btn-primary" type="submit">Request Quotation →</button>
+   </form>
+   <p class="notice">Your details will only be saved after the database is configured. No payment is collected through this form.</p>
+  </div>
+ </div>
+</section>
 
--- ENABLE SECURITY
-alter table public.profiles enable row level security;
-alter table public.projects enable row level security;
-alter table public.leads enable row level security;
+<section>
+ <div class="container">
+  <div class="cta">
+   <h2>Your idea deserves to go live.</h2>
+   <p>Start your digital journey with APPNEXA.</p>
+   <a href="#contact" class="btn btn-primary">Start Your Project →</a>
+  </div>
+ </div>
+</section>
+</main>
 
--- PROFILE POLICIES
-create policy "Customers read own profile"
-on public.profiles for select
-to authenticated
-using (auth.uid() = id);
+<footer>
+ <div class="container footer-row">
+  <div><a class="logo" href="#">APP<span>NEXA</span></a><p>Building digital experiences for tomorrow.</p></div>
+  <div><p>© <span id="year"></span> APPNEXA. All rights reserved.</p><p>India · Digital Solutions</p></div>
+ </div>
+</footer>
 
-create policy "Admins read all profiles"
-on public.profiles for select
-to authenticated
-using (
- exists (
-  select 1 from public.profiles p
-  where p.id = auth.uid() and p.role = 'admin'
- )
-);
+<div class="modal" id="loginModal">
+ <div class="modal-box">
+  <div class="modal-head"><h2>Customer Portal</h2><button class="close" onclick="closeModal('loginModal')">×</button></div>
+  <form id="loginForm">
+   <input class="field" name="email" type="email" placeholder="Email address" required>
+   <input class="field" name="password" type="password" placeholder="Password" required>
+   <button class="btn btn-primary" type="submit">Login to Portal</button>
+  </form>
+  <p class="notice">New customer? <a href="#" onclick="showRegister();return false" style="color:var(--light)">Create an account</a></p>
+ </div>
+</div>
 
--- PROJECT POLICIES
-create policy "Customers read own projects"
-on public.projects for select
-to authenticated
-using (customer_id = auth.uid());
+<div class="modal" id="registerModal">
+ <div class="modal-box">
+  <div class="modal-head"><h2>Create Account</h2><button class="close" onclick="closeModal('registerModal')">×</button></div>
+  <form id="registerForm">
+   <input class="field" name="name" placeholder="Full name" required>
+   <input class="field" name="email" type="email" placeholder="Email address" required>
+   <input class="field" name="password" type="password" minlength="8" placeholder="Password (minimum 8 characters)" required>
+   <button class="btn btn-primary" type="submit">Create Customer Account</button>
+  </form>
+ </div>
+</div>
 
-create policy "Admins manage projects"
-on public.projects for all
-to authenticated
-using (
- exists (
-  select 1 from public.profiles p
-  where p.id = auth.uid() and p.role = 'admin'
- )
-)
-with check (
- exists (
-  select 1 from public.profiles p
-  where p.id = auth.uid() and p.role = 'admin'
- )
-);
+<div id="toast"></div>
 
--- QUOTATION FORM
-create policy "Anyone can submit quotation"
-on public.leads for insert
-to anon, authenticated
-with check (
- length(trim(name)) between 2 and 100
- and length(trim(email)) between 5 and 254
- and length(trim(phone)) between 7 and 20
- and length(trim(service)) between 2 and 100
-);
+<script>
+// APPNEXA SUPABASE CONFIGURATION
+// Add your own project URL and publishable/anon key.
+// NEVER put a Supabase service_role key in this public file.
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
 
-create policy "Admins read quotations"
-on public.leads for select
-to authenticated
-using (
- exists (
-  select 1 from public.profiles p
-  where p.id = auth.uid() and p.role = 'admin'
- )
-);
+let db = null;
+if (SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && !SUPABASE_ANON_KEY.includes("YOUR_")) {
+ db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+}
 
-create policy "Admins update quotations"
-on public.leads for update
-to authenticated
-using (
- exists (
-  select 1 from public.profiles p
-  where p.id = auth.uid() and p.role = 'admin'
- )
-)
-with check (
- exists (
-  select 1 from public.profiles p
-  where p.id = auth.uid() and p.role = 'admin'
- )
-);
+document.getElementById("year").textContent = new Date().getFullYear();
 
--- INDEXES
-create index if not exists projects_customer_idx
-on public.projects(customer_id);
+function toast(message) {
+ const el=document.getElementById("toast");
+ el.textContent=message;el.style.display="block";
+ setTimeout(()=>el.style.display="none",3500);
+}
+function openModal(id){document.getElementById(id).classList.add("open")}
+function closeModal(id){document.getElementById(id).classList.remove("open")}
+function showRegister(){closeModal("loginModal");openModal("registerModal")}
 
-create index if not exists leads_created_idx
-on public.leads(created_at desc);
+function requireDatabase(){
+ if(!db){toast("Please configure Supabase first.");return false}
+ return true;
+}
 
-create index if not exists projects_status_idx
-on public.projects(status);
+function selectPlan(plan,price){
+ sessionStorage.setItem("appnexa_plan",JSON.stringify({plan,price}));
+ document.querySelector("#contact").scrollIntoView({behavior:"smooth"});
+ const service=document.querySelector('[name="service"]');
+ service.value=plan==="Starter"?"Business Website":"Other";
+ document.querySelector('[name="message"]').value="I am interested in the "+plan+" package (starting at ₹"+price.toLocaleString("en-IN")+"). Please contact me with details.";
+ toast(plan+" package selected. Complete the quotation form.");
+}
 
--- SECURITY NOTE:
--- Never expose service_role keys in frontend code.
--- Admin role must only be assigned by a trusted administrator.
--- Do not allow customers to update their own role.
+document.getElementById("quoteForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!requireDatabase())return;
+ const f=new FormData(e.target);
+ const record={
+  name:f.get("name").trim(),
+  email:f.get("email").trim(),
+  phone:f.get("phone").trim(),
+  service:f.get("service"),
+  message:f.get("message").trim()
+ };
+ const {error}=await db.from("leads").insert(record);
+ if(error){toast("Unable to send request. Please try again.");console.error(error);return}
+ toast("Quotation request received successfully!");
+ e.target.reset();
+});
+
+document.getElementById("registerForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!requireDatabase())return;
+ const f=new FormData(e.target);
+ const {data,error}=await db.auth.signUp({
+  email:f.get("email").trim(),
+  password:f.get("password"),
+  options:{data:{full_name:f.get("name").trim()}}
+ });
+ if(error){toast(error.message);return}
+ toast(data.session?"Account created successfully!":"Check your email to confirm your account.");
+ e.target.reset();closeModal("registerModal");
+});
+
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!requireDatabase())return;
+ const f=new FormData(e.target);
+ const {data,error}=await db.auth.signInWithPassword({
+  email:f.get("email").trim(),password:f.get("password")
+ });
+ if(error){toast(error.message);return}
+ toast("Login successful!");
+ closeModal("loginModal");
+ e.target.reset();
+ window.location.href="customer.html";
+});
+
+document.querySelectorAll(".modal").forEach(modal=>{
+ modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("open")});
+});
+</script>
+</body>
+</html>
 
