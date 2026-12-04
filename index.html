@@ -5,33 +5,36 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0F131E">
-<title>APPNEXA | Build Your Digital Future</title>
+<title>APPNEXA | Digital Solutions</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#0b1020;color:#fff}
-header{padding:18px 7%;display:flex;justify-content:space-between;align-items:center;background:#111a30;position:sticky;top:0}
-.logo{font-size:25px;font-weight:bold;color:#8b9cff}
-button{background:#655cff;color:white;border:0;padding:12px 20px;border-radius:8px;cursor:pointer;font-weight:bold}
-button:hover{opacity:.85}
-button.secondary{background:#26334d}
-main{max-width:1100px;margin:auto;padding:35px 20px}
-.hero{text-align:center;padding:65px 10px}
-h1{font-size:42px;margin-bottom:12px}
+body{margin:0;font-family:Arial,sans-serif;background:#0b1020;color:white}
+header{padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#111a30}
+.logo{font-size:25px;font-weight:bold;color:#9baaff}
+button{background:#655cff;color:white;border:0;padding:11px 16px;border-radius:8px;cursor:pointer;margin:3px}
+.secondary{background:#293751}
+main{max-width:1100px;margin:auto;padding:25px 18px}
+.hero{text-align:center;padding:55px 10px}
+h1{font-size:36px}
 h2{color:#aebaff}
-p{color:#bdc7db;line-height:1.6}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.card{background:#151f35;border:1px solid #283755;padding:22px;border-radius:14px;margin:12px 0}
-.price{font-size:27px;color:#9daaff;font-weight:bold}
-input,textarea,select{width:100%;padding:13px;margin:8px 0 15px;border-radius:8px;border:1px solid #35435f;background:#101a2d;color:white}
-textarea{min-height:100px}
-section{margin:45px 0}
+p{color:#bdc7db;line-height:1.5}
+.card{background:#151f35;border:1px solid #293a5a;padding:20px;border-radius:12px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.price{font-size:27px;color:#a9b5ff;font-weight:bold}
+input,textarea,select{width:100%;padding:12px;margin:8px 0 14px;border-radius:7px;border:1px solid #35435f;background:#101a2d;color:white}
+textarea{min-height:90px}
 .hidden{display:none!important}
 .modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:15px;z-index:10}
-.modalbox{background:#17223a;padding:25px;border-radius:15px;width:100%;max-width:420px}
+.modalbox{background:#17223a;padding:24px;border-radius:14px;width:100%;max-width:420px}
 .small{font-size:13px;color:#9eabc2}
-.status{padding:10px;background:#202e49;border-radius:8px;margin:10px 0}
-footer{text-align:center;padding:30px;color:#8996ad}
+.status{padding:12px;background:#202e49;border-radius:8px;margin:10px 0}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:600px}
+td,th{padding:11px;border-bottom:1px solid #35435f;text-align:left;font-size:14px}
+th{color:#aebaff}
+.stat{font-size:28px;font-weight:bold;color:#aebaff}
+footer{text-align:center;padding:25px;color:#8996ad}
 </style>
 </head>
 <body>
@@ -41,6 +44,7 @@ footer{text-align:center;padding:30px;color:#8996ad}
 <div>
 <button id="loginBtn" onclick="openModal('login')">Login</button>
 <button id="signupBtn" onclick="openModal('signup')">Sign Up</button>
+<button id="adminBtn" class="hidden" onclick="showAdmin()">Admin Panel</button>
 <button id="logoutBtn" class="hidden secondary" onclick="logout()">Logout</button>
 </div>
 </header>
@@ -49,17 +53,17 @@ footer{text-align:center;padding:30px;color:#8996ad}
 <div id="home">
 <div class="hero">
 <h1>Build Your Digital Future</h1>
-<p>We build professional websites, Android apps and digital solutions for your business.</p>
+<p>Professional websites, Android apps and digital solutions for your business.</p>
 <button onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Get Started</button>
 </div>
 
 <section>
 <h2>Our Services</h2>
 <div class="grid">
-<div class="card"><h3>Website Development</h3><p>Professional and responsive business websites.</p></div>
-<div class="card"><h3>Android App Development</h3><p>Modern Android application development.</p></div>
-<div class="card"><h3>E-commerce Websites</h3><p>Online stores for your business.</p></div>
-<div class="card"><h3>Automation</h3><p>Digital tools and business automation solutions.</p></div>
+<div class="card"><h3>Website Development</h3><p>Professional responsive websites.</p></div>
+<div class="card"><h3>Android App Development</h3><p>Modern Android applications.</p></div>
+<div class="card"><h3>E-commerce Websites</h3><p>Online stores for businesses.</p></div>
+<div class="card"><h3>Automation</h3><p>Digital tools and automation solutions.</p></div>
 </div>
 </section>
 
@@ -70,7 +74,7 @@ footer{text-align:center;padding:30px;color:#8996ad}
 <div class="card"><h3>Professional</h3><div class="price">₹9,999</div><p>Advanced business website.</p></div>
 <div class="card"><h3>Premium</h3><div class="price">₹19,999</div><p>Custom digital solution.</p></div>
 </div>
-<p class="small">Final pricing depends on project requirements and will be confirmed after discussion.</p>
+<p class="small">Final pricing depends on project requirements.</p>
 </section>
 
 <section id="contact">
@@ -98,7 +102,6 @@ footer{text-align:center;padding:30px;color:#8996ad}
 
 <div id="dashboard" class="hidden">
 <h1>Customer Dashboard</h1>
-<p>Welcome to your APPNEXA account.</p>
 <div class="card">
 <h2>My Account</h2>
 <p id="userEmail"></p>
@@ -106,10 +109,44 @@ footer{text-align:center;padding:30px;color:#8996ad}
 </div>
 <div class="card">
 <h2>My Projects</h2>
-<p class="small">Your project orders and their latest status will appear here.</p>
-<div id="projectsList">Loading projects...</div>
+<div id="projectsList">Loading...</div>
 </div>
-<button onclick="showHome()">Back to Website</button>
+<button class="secondary" onclick="showHome()">Back to Website</button>
+</div>
+
+<div id="adminPanel" class="hidden">
+<h1>APPNEXA Admin Dashboard</h1>
+<p>Welcome, Admin. Manage your customers, enquiries and projects.</p>
+<div class="grid">
+<div class="card"><p>Total Customers</p><div class="stat" id="customerCount">-</div></div>
+<div class="card"><p>Total Projects</p><div class="stat" id="projectCount">-</div></div>
+<div class="card"><p>Total Enquiries</p><div class="stat" id="leadCount">-</div></div>
+</div>
+
+<div class="card">
+<h2>Customers</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
+<tbody id="customersTable"><tr><td colspan="3">Loading...</td></tr></tbody>
+</table></div>
+</div>
+
+<div class="card">
+<h2>All Projects</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Project</th><th>Service</th><th>Customer ID</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="adminProjects"><tr><td colspan="5">Loading...</td></tr></tbody>
+</table></div>
+</div>
+
+<div class="card">
+<h2>Customer Enquiries</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Service</th><th>Message</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="adminLeads"><tr><td colspan="7">Loading...</td></tr></tbody>
+</table></div>
+</div>
+<button class="secondary" onclick="showHome()">Back to Website</button>
 </div>
 </main>
 
@@ -127,7 +164,7 @@ footer{text-align:center;padding:30px;color:#8996ad}
 <label>Email</label>
 <input id="authEmail" type="email" placeholder="Email Address" required>
 <label>Password</label>
-<input id="authPassword" type="password" placeholder="Password (minimum 6 characters)" required minlength="6">
+<input id="authPassword" type="password" placeholder="Password" required minlength="6">
 <button type="submit" id="authSubmit">Login</button>
 </form>
 <p id="authMsg"></p>
@@ -138,122 +175,165 @@ footer{text-align:center;padding:30px;color:#8996ad}
 <footer>© 2026 APPNEXA. All rights reserved.</footer>
 
 <script>
-const SUPABASE_URL = "https://zvuolfslknuffursbevh.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_RTK5F45WAMnq4Rrwte2_Ng_qq-6zYFV";
-
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-let authMode = "login";
+const SUPABASE_URL="https://zvuolfslknuffursbevh.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_RTK5F45WAMnq4Rrwte2_Ng_qq-6zYFV";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let currentUser=null;
+let currentRole="customer";
 
 function openModal(mode){
- authMode = mode;
  document.getElementById("authModal").classList.remove("hidden");
- document.getElementById("modalTitle").textContent = mode==="login"?"Login":"Create Account";
- document.getElementById("authSubmit").textContent = mode==="login"?"Login":"Sign Up";
+ document.getElementById("modalTitle").textContent=mode==="login"?"Login":"Create Account";
+ document.getElementById("authSubmit").textContent=mode==="login"?"Login":"Sign Up";
  document.getElementById("nameField").classList.toggle("hidden",mode==="login");
- document.getElementById("switchText").innerHTML = mode==="login"
- ? 'New customer? <a href="#" onclick="openModal(\'signup\');return false">Create account</a>'
- : 'Already registered? <a href="#" onclick="openModal(\'login\');return false">Login</a>';
+ document.getElementById("switchText").innerHTML=mode==="login"
+ ?'New customer? <a href="#" onclick="openModal(\'signup\');return false">Create account</a>'
+ :'Already registered? <a href="#" onclick="openModal(\'login\');return false">Login</a>';
  document.getElementById("authMsg").textContent="";
+ document.getElementById("authForm").dataset.mode=mode;
 }
+function closeModal(){document.getElementById("authModal").classList.add("hidden");}
 
-function closeModal(){
- document.getElementById("authModal").classList.add("hidden");
-}
-
-document.getElementById("authForm").addEventListener("submit",async function(e){
+document.getElementById("authForm").addEventListener("submit",async e=>{
  e.preventDefault();
+ const form=e.target;
+ const mode=form.dataset.mode||"login";
  const msg=document.getElementById("authMsg");
  const email=document.getElementById("authEmail").value.trim();
  const password=document.getElementById("authPassword").value;
  msg.textContent="Please wait...";
-
  try{
-  if(authMode==="signup"){
+  if(mode==="signup"){
    const name=document.getElementById("authName").value.trim();
-   if(!name){msg.textContent="Please enter your name.";return;}
-   const {data,error}=await db.auth.signUp({
-    email,password,
-    options:{data:{full_name:name}}
-   });
-   if(error) throw error;
-   if(data.session){
-    msg.textContent="Account created successfully!";
-    closeModal();
-    await loadDashboard(data.session.user);
-   }else{
-    msg.textContent="Account created. Please verify your email using the confirmation link.";
-   }
+   const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name}}});
+   if(error)throw error;
+   if(data.session){closeModal();await loadUser(data.user);}
+   else msg.textContent="Account created. Please verify your email.";
   }else{
    const {data,error}=await db.auth.signInWithPassword({email,password});
-   if(error) throw error;
-   closeModal();
-   await loadDashboard(data.user);
+   if(error)throw error;
+   closeModal();await loadUser(data.user);
   }
- }catch(error){
-  msg.textContent=error.message;
- }
+ }catch(err){msg.textContent=err.message;}
 });
 
-async function loadDashboard(user){
- document.getElementById("home").classList.add("hidden");
+function hideAll(){
+ ["home","dashboard","adminPanel"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+}
+function updateHeader(){
+ document.getElementById("loginBtn").classList.toggle("hidden",!!currentUser);
+ document.getElementById("signupBtn").classList.toggle("hidden",!!currentUser);
+ document.getElementById("logoutBtn").classList.toggle("hidden",!currentUser);
+ document.getElementById("adminBtn").classList.toggle("hidden",currentRole!=="admin");
+}
+async function loadUser(user){
+ currentUser=user;
+ currentRole="customer";
+ const {data:profile,error}=await db.from("profiles").select("full_name,role").eq("id",user.id).maybeSingle();
+ if(!error && profile){
+  currentRole=profile.role||"customer";
+ }
+ updateHeader();
+ if(currentRole==="admin") await showAdmin();
+ else await showCustomer();
+}
+async function showCustomer(){
+ hideAll();
  document.getElementById("dashboard").classList.remove("hidden");
- document.getElementById("loginBtn").classList.add("hidden");
- document.getElementById("signupBtn").classList.add("hidden");
- document.getElementById("logoutBtn").classList.remove("hidden");
- document.getElementById("userEmail").textContent="Email: "+user.email;
- document.getElementById("userName").textContent="Name: "+(user.user_metadata?.full_name||"Customer");
-
+ document.getElementById("userEmail").textContent="Email: "+currentUser.email;
+ document.getElementById("userName").textContent="Name: "+(currentUser.user_metadata?.full_name||"Customer");
  const list=document.getElementById("projectsList");
  list.textContent="Loading projects...";
-
- const {data,error}=await db.from("projects")
-  .select("project_name,service,plan,status,created_at")
-  .eq("customer_id",user.id)
-  .order("created_at",{ascending:false});
-
- if(error){
-  list.textContent="Could not load projects: "+error.message;
-  return;
- }
- if(!data || data.length===0){
-  list.innerHTML="<p>No projects yet. Submit a quote request to get started.</p>";
-  return;
- }
+ const {data,error}=await db.from("projects").select("project_name,service,plan,status,created_at").eq("customer_id",currentUser.id).order("created_at",{ascending:false});
+ if(error){list.textContent="Could not load projects: "+error.message;return;}
+ if(!data.length){list.textContent="No projects yet. Submit a quote request to get started.";return;}
  list.innerHTML="";
- data.forEach(project=>{
-  const item=document.createElement("div");
-  item.className="status";
-  const name=document.createElement("h3");
-  name.textContent=project.project_name||project.service||"My Project";
-  const details=document.createElement("p");
-  details.textContent="Service: "+(project.service||"-")+" | Plan: "+(project.plan||"-");
-  const status=document.createElement("p");
-  status.textContent="Status: "+(project.status||"Pending");
-  item.append(name,details,status);
-  list.appendChild(item);
+ data.forEach(p=>{
+  const div=document.createElement("div");div.className="status";
+  const title=document.createElement("h3");title.textContent=p.project_name||p.service||"My Project";
+  const detail=document.createElement("p");detail.textContent="Service: "+(p.service||"-")+" | Plan: "+(p.plan||"-");
+  const status=document.createElement("p");status.textContent="Status: "+(p.status||"Pending");
+  div.append(title,detail,status);list.appendChild(div);
  });
 }
+async function showAdmin(){
+ if(!currentUser||currentRole!=="admin"){alert("Admin access required.");return;}
+ hideAll();
+ document.getElementById("adminPanel").classList.remove("hidden");
+ await loadAdminData();
+}
+function addCell(row,value){
+ const td=document.createElement("td");td.textContent=value??"-";row.appendChild(td);return td;
+}
+async function loadAdminData(){
+ const [profiles,projects,leads]=await Promise.all([
+  db.from("profiles").select("id,full_name,email,role"),
+  db.from("projects").select("id,project_name,service,customer_id,status"),
+  db.from("leads").select("id,name,email,phone,service,message,status")
+ ]);
+ document.getElementById("customerCount").textContent=profiles.error?"Error":(profiles.data||[]).filter(x=>x.role!=="admin").length;
+ document.getElementById("projectCount").textContent=projects.error?"Error":(projects.data||[]).length;
+ document.getElementById("leadCount").textContent=leads.error?"Error":(leads.data||[]).length;
 
+ const ct=document.getElementById("customersTable");ct.innerHTML="";
+ if(profiles.error){ct.innerHTML="<tr><td colspan='3'>"+profiles.error.message+"</td></tr>";}
+ else if(!profiles.data.length){ct.innerHTML="<tr><td colspan='3'>No customers found.</td></tr>";}
+ else profiles.data.forEach(p=>{
+  const tr=document.createElement("tr");addCell(tr,p.full_name);addCell(tr,p.email);addCell(tr,p.role);ct.appendChild(tr);
+ });
+
+ const pt=document.getElementById("adminProjects");pt.innerHTML="";
+ if(projects.error){pt.innerHTML="<tr><td colspan='5'>"+projects.error.message+"</td></tr>";}
+ else if(!projects.data.length){pt.innerHTML="<tr><td colspan='5'>No projects found.</td></tr>";}
+ else projects.data.forEach(p=>{
+  const tr=document.createElement("tr");
+  addCell(tr,p.project_name);addCell(tr,p.service);addCell(tr,p.customer_id);addCell(tr,p.status);
+  const td=document.createElement("td");
+  const select=document.createElement("select");
+  ["Pending","In Progress","Completed","On Hold","Cancelled"].forEach(s=>{
+   const op=document.createElement("option");op.value=s;op.textContent=s;
+   if(s.toLowerCase()===String(p.status||"pending").toLowerCase())op.selected=true;
+   select.appendChild(op);
+  });
+  const btn=document.createElement("button");btn.textContent="Save";
+  btn.onclick=()=>updateStatus("projects",p.id,select.value,btn);
+  td.append(select,btn);tr.appendChild(td);pt.appendChild(tr);
+ });
+
+ const lt=document.getElementById("adminLeads");lt.innerHTML="";
+ if(leads.error){lt.innerHTML="<tr><td colspan='7'>"+leads.error.message+"</td></tr>";}
+ else if(!leads.data.length){lt.innerHTML="<tr><td colspan='7'>No enquiries found.</td></tr>";}
+ else leads.data.forEach(l=>{
+  const tr=document.createElement("tr");
+  addCell(tr,l.name);addCell(tr,l.email);addCell(tr,l.phone);addCell(tr,l.service);addCell(tr,l.message);addCell(tr,l.status);
+  const td=document.createElement("td");
+  const select=document.createElement("select");
+  ["New","Contacted","In Progress","Closed"].forEach(s=>{
+   const op=document.createElement("option");op.value=s;op.textContent=s;
+   if(s.toLowerCase()===String(l.status||"new").toLowerCase())op.selected=true;
+   select.appendChild(op);
+  });
+  const btn=document.createElement("button");btn.textContent="Save";
+  btn.onclick=()=>updateStatus("leads",l.id,select.value,btn);
+  td.append(select,btn);tr.appendChild(td);lt.appendChild(tr);
+ });
+}
+async function updateStatus(table,id,status,button){
+ button.disabled=true;button.textContent="Saving...";
+ const {error}=await db.from(table).update({status}).eq("id",id);
+ if(error){alert("Update failed: "+error.message);button.disabled=false;button.textContent="Save";return;}
+ button.textContent="Saved";
+}
 async function logout(){
  await db.auth.signOut();
- document.getElementById("dashboard").classList.add("hidden");
- document.getElementById("home").classList.remove("hidden");
- document.getElementById("loginBtn").classList.remove("hidden");
- document.getElementById("signupBtn").classList.remove("hidden");
- document.getElementById("logoutBtn").classList.add("hidden");
-}
-
-function showHome(){
- document.getElementById("dashboard").classList.add("hidden");
+ currentUser=null;currentRole="customer";updateHeader();hideAll();
  document.getElementById("home").classList.remove("hidden");
 }
+function showHome(){hideAll();document.getElementById("home").classList.remove("hidden");}
 
-document.getElementById("quoteForm").addEventListener("submit",async function(e){
+document.getElementById("quoteForm").addEventListener("submit",async e=>{
  e.preventDefault();
- const msg=document.getElementById("quoteMsg");
- msg.textContent="Submitting...";
-
+ const msg=document.getElementById("quoteMsg");msg.textContent="Submitting...";
  const lead={
   name:document.getElementById("qname").value.trim(),
   email:document.getElementById("qemail").value.trim(),
@@ -261,27 +341,15 @@ document.getElementById("quoteForm").addEventListener("submit",async function(e)
   service:document.getElementById("qservice").value,
   message:document.getElementById("qmessage").value.trim()
  };
-
  const {error}=await db.from("leads").insert([lead]);
- if(error){
-  msg.textContent="Unable to submit: "+error.message;
- }else{
-  msg.textContent="Thank you! Your request has been submitted.";
-  document.getElementById("quoteForm").reset();
- }
-});
-
-db.auth.onAuthStateChange((event,session)=>{
- if(session?.user && event==="SIGNED_IN"){
-  loadDashboard(session.user);
- }
+ if(error)msg.textContent="Unable to submit: "+error.message;
+ else{msg.textContent="Thank you! Your request has been submitted.";e.target.reset();}
 });
 
 (async()=>{
  const {data}=await db.auth.getSession();
- if(data.session?.user){
-  await loadDashboard(data.session.user);
- }
+ if(data.session?.user)await loadUser(data.session.user);
+ else{updateHeader();hideAll();document.getElementById("home").classList.remove("hidden");}
 })();
 </script>
 </body>
