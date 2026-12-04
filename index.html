@@ -3,277 +3,286 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1020">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0F131E">
 <title>APPNEXA | Build Your Digital Future</title>
-<meta name="description" content="APPNEXA builds websites, Android apps and digital solutions.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#0b1020;--card:#121a30;--blue:#3985ff;--purple:#8955ff;--white:#f5f7ff;--muted:#aab4cc}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:Arial,sans-serif;background:var(--bg);color:var(--white);line-height:1.6}
-a{text-decoration:none;color:inherit}
-button{cursor:pointer;font-weight:bold}
-nav{display:flex;justify-content:space-between;align-items:center;padding:18px 7%;background:#0b1020ee;position:sticky;top:0;z-index:10;border-bottom:1px solid #26304a}
-.logo{font-size:25px;font-weight:900;letter-spacing:1px}
-.logo span{color:#5794ff}
-.navlinks{display:flex;gap:20px;align-items:center}
-.navlinks a{color:#d6def0;font-size:14px}
-.btn{border:0;border-radius:9px;padding:12px 20px;background:linear-gradient(100deg,var(--blue),var(--purple));color:white}
-.btn-outline{background:transparent;border:1px solid #637ba8;color:white}
-.hero{padding:100px 8% 90px;text-align:center;background:radial-gradient(ellipse at top,#253c75 0%,#0b1020 65%)}
-.tag{display:inline-block;padding:7px 14px;border:1px solid #4569a8;border-radius:30px;color:#a9caff;font-size:13px;margin-bottom:22px}
-.hero h1{font-size:clamp(38px,7vw,68px);line-height:1.12;max-width:900px;margin:0 auto 22px}
-.gradient{background:linear-gradient(90deg,#62a5ff,#b18aff);background-clip:text;color:transparent}
-.hero p{max-width:650px;margin:0 auto 30px;color:var(--muted);font-size:18px}
-.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
-section{padding:75px 8%}
-.section-head{text-align:center;margin-bottom:42px}
-.section-head h2{font-size:34px;margin-bottom:10px}
-.section-head p{color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
-.card{background:var(--card);border:1px solid #26334f;border-radius:16px;padding:26px}
-.card h3{margin:12px 0 8px;font-size:20px}
-.card p{color:var(--muted);font-size:14px}
-.symbol{font-size:30px}
-.price{font-size:34px;font-weight:800;margin:14px 0}
-.card ul{padding-left:18px;color:var(--muted);font-size:14px;margin:16px 0 22px}
-.card li{margin:7px 0}
-.featured{border-color:#558cff;box-shadow:0 0 25px #327bff22}
-.contact{background:#101a31}
-form{display:grid;gap:13px}
-input,textarea,select{width:100%;padding:14px;border:1px solid #354363;border-radius:9px;background:#0b1224;color:white;font-size:15px}
-textarea{min-height:110px;resize:vertical}
-.form-wrap{max-width:650px;margin:auto;background:var(--card);padding:28px;border:1px solid #293653;border-radius:16px}
-footer{text-align:center;padding:30px;color:var(--muted);border-top:1px solid #26304a}
-.modal{display:none;position:fixed;inset:0;background:#000b;z-index:30;align-items:center;justify-content:center;padding:18px}
-.modal-box{width:100%;max-width:420px;background:#121a30;border:1px solid #354363;border-radius:16px;padding:28px;position:relative}
-.modal-box h2{margin-bottom:18px}
-.close{position:absolute;right:18px;top:12px;background:none;border:0;color:white;font-size:25px}
-.modal-box form{margin-top:15px}
-.small{text-align:center;color:var(--muted);font-size:14px;margin-top:16px}
-.small a{color:#79aaff;cursor:pointer}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#24365a;color:white;padding:13px 20px;border-radius:9px;display:none;z-index:50;max-width:90%;text-align:center}
-@media(max-width:650px){
-nav{padding:15px 5%}.navlinks{gap:9px}.navlinks a:not(.btn){display:none}
-section{padding:60px 5%}.hero{padding:75px 5%}
-.section-head h2{font-size:28px}
-}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#0b1020;color:#fff}
+header{padding:18px 7%;display:flex;justify-content:space-between;align-items:center;background:#111a30;position:sticky;top:0}
+.logo{font-size:25px;font-weight:bold;color:#8b9cff}
+button{background:#655cff;color:white;border:0;padding:12px 20px;border-radius:8px;cursor:pointer;font-weight:bold}
+button:hover{opacity:.85}
+button.secondary{background:#26334d}
+main{max-width:1100px;margin:auto;padding:35px 20px}
+.hero{text-align:center;padding:65px 10px}
+h1{font-size:42px;margin-bottom:12px}
+h2{color:#aebaff}
+p{color:#bdc7db;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:#151f35;border:1px solid #283755;padding:22px;border-radius:14px;margin:12px 0}
+.price{font-size:27px;color:#9daaff;font-weight:bold}
+input,textarea,select{width:100%;padding:13px;margin:8px 0 15px;border-radius:8px;border:1px solid #35435f;background:#101a2d;color:white}
+textarea{min-height:100px}
+section{margin:45px 0}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:15px;z-index:10}
+.modalbox{background:#17223a;padding:25px;border-radius:15px;width:100%;max-width:420px}
+.small{font-size:13px;color:#9eabc2}
+.status{padding:10px;background:#202e49;border-radius:8px;margin:10px 0}
+footer{text-align:center;padding:30px;color:#8996ad}
 </style>
 </head>
 <body>
 
-<nav>
-<a class="logo" href="#">APP<span>NEXA</span></a>
-<div class="navlinks">
-<a href="#services">Services</a>
-<a href="#pricing">Pricing</a>
-<a href="#contact">Contact</a>
-<button class="btn btn-outline" onclick="openModal('loginModal')">Login</button>
-<button class="btn" onclick="openModal('registerModal')">Get Started</button>
-</div>
-</nav>
-
-<header class="hero">
-<div class="tag">YOUR DIGITAL FUTURE STARTS HERE</div>
-<h1>We Build <span class="gradient">Digital Products</span> That Grow Your Business</h1>
-<p>Professional websites, Android applications and digital solutions to turn your ideas into reality.</p>
-<div class="actions">
-<a href="#contact" class="btn">Start Your Project</a>
-<a href="#services" class="btn btn-outline">Explore Services</a>
+<header>
+<div class="logo">APPNEXA</div>
+<div>
+<button id="loginBtn" onclick="openModal('login')">Login</button>
+<button id="signupBtn" onclick="openModal('signup')">Sign Up</button>
+<button id="logoutBtn" class="hidden secondary" onclick="logout()">Logout</button>
 </div>
 </header>
 
-<section id="services">
-<div class="section-head">
+<main>
+<div id="home">
+<div class="hero">
+<h1>Build Your Digital Future</h1>
+<p>We build professional websites, Android apps and digital solutions for your business.</p>
+<button onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Get Started</button>
+</div>
+
+<section>
 <h2>Our Services</h2>
-<p>Everything you need to build your digital presence.</p>
-</div>
 <div class="grid">
-<div class="card"><div class="symbol">🌐</div><h3>Website Development</h3><p>Modern, responsive and professional websites for businesses and individuals.</p></div>
-<div class="card"><div class="symbol">📱</div><h3>Android Apps</h3><p>Android application development for your business ideas and customers.</p></div>
-<div class="card"><div class="symbol">🛒</div><h3>E-commerce Solutions</h3><p>Online stores to showcase products and help you sell online.</p></div>
-<div class="card"><div class="symbol">⚙️</div><h3>Business Automation</h3><p>Digital workflows and tools to make everyday business tasks easier.</p></div>
+<div class="card"><h3>Website Development</h3><p>Professional and responsive business websites.</p></div>
+<div class="card"><h3>Android App Development</h3><p>Modern Android application development.</p></div>
+<div class="card"><h3>E-commerce Websites</h3><p>Online stores for your business.</p></div>
+<div class="card"><h3>Automation</h3><p>Digital tools and business automation solutions.</p></div>
 </div>
 </section>
 
-<section id="pricing">
-<div class="section-head">
-<h2>Simple Pricing</h2>
-<p>Choose a starting package for your project.</p>
-</div>
+<section>
+<h2>Our Packages</h2>
 <div class="grid">
-<div class="card">
-<h3>Starter</h3><div class="price">₹4,999</div>
-<p>For individuals and small businesses.</p>
-<ul><li>Basic website</li><li>Mobile responsive design</li><li>Contact section</li><li>Basic support</li></ul>
-<button class="btn" onclick="choosePlan('Starter')">Choose Starter</button>
+<div class="card"><h3>Starter</h3><div class="price">₹4,999</div><p>Basic website development.</p></div>
+<div class="card"><h3>Professional</h3><div class="price">₹9,999</div><p>Advanced business website.</p></div>
+<div class="card"><h3>Premium</h3><div class="price">₹19,999</div><p>Custom digital solution.</p></div>
 </div>
-<div class="card featured">
-<h3>Professional</h3><div class="price">₹9,999</div>
-<p>For growing businesses.</p>
-<ul><li>Professional website</li><li>More pages and sections</li><li>Database integration</li><li>Customer enquiry form</li></ul>
-<button class="btn" onclick="choosePlan('Professional')">Choose Professional</button>
-</div>
-<div class="card">
-<h3>Premium</h3><div class="price">₹19,999</div>
-<p>For advanced digital projects.</p>
-<ul><li>Advanced website solution</li><li>Custom features</li><li>Database integration</li><li>Priority support</li></ul>
-<button class="btn" onclick="choosePlan('Premium')">Choose Premium</button>
-</div>
-</div>
-<p style="text-align:center;color:#aab4cc;font-size:13px;margin-top:22px">Final scope, delivery time and price will be confirmed after project discussion.</p>
+<p class="small">Final pricing depends on project requirements and will be confirmed after discussion.</p>
 </section>
 
-<section id="contact" class="contact">
-<div class="section-head">
-<h2>Let's Build Your Idea</h2>
-<p>Tell us about your project. Our team can contact you to discuss it.</p>
-</div>
-<div class="form-wrap">
+<section id="contact">
+<h2>Request a Quote</h2>
+<div class="card">
 <form id="quoteForm">
-<input id="quoteName" placeholder="Your full name" required>
-<input id="quoteEmail" type="email" placeholder="Email address" required>
-<input id="quotePhone" type="tel" placeholder="Phone number">
-<select id="quoteService" required>
-<option value="">Select a service</option>
+<input id="qname" placeholder="Your Name" required>
+<input id="qemail" type="email" placeholder="Your Email" required>
+<input id="qphone" placeholder="Phone Number">
+<select id="qservice" required>
+<option value="">Select Service</option>
 <option>Website Development</option>
 <option>Android App Development</option>
-<option>E-commerce</option>
-<option>Business Automation</option>
+<option>E-commerce Website</option>
+<option>Automation</option>
 <option>Other</option>
 </select>
-<select id="quotePlan">
-<option value="">Select package (optional)</option>
-<option>Starter</option><option>Professional</option><option>Premium</option>
-</select>
-<textarea id="quoteMessage" placeholder="Tell us about your project"></textarea>
-<button class="btn" type="submit" id="quoteButton">Submit Project Enquiry</button>
+<textarea id="qmessage" placeholder="Tell us about your project" required></textarea>
+<button type="submit">Submit Request</button>
 </form>
+<p id="quoteMsg"></p>
 </div>
 </section>
+</div>
 
-<footer>
-<div class="logo">APP<span>NEXA</span></div>
-<p>Build Your Digital Future.</p>
-<p style="margin-top:10px">© <span id="year"></span> APPNEXA. All rights reserved.</p>
-</footer>
+<div id="dashboard" class="hidden">
+<h1>Customer Dashboard</h1>
+<p>Welcome to your APPNEXA account.</p>
+<div class="card">
+<h2>My Account</h2>
+<p id="userEmail"></p>
+<p id="userName"></p>
+</div>
+<div class="card">
+<h2>My Projects</h2>
+<p class="small">Your project orders and their latest status will appear here.</p>
+<div id="projectsList">Loading projects...</div>
+</div>
+<button onclick="showHome()">Back to Website</button>
+</div>
+</main>
 
-<div class="modal" id="loginModal">
-<div class="modal-box">
-<button class="close" onclick="closeModal('loginModal')">×</button>
-<h2>Welcome Back</h2>
-<p style="color:#aab4cc">Login to your APPNEXA account.</p>
-<form id="loginForm">
-<input id="loginEmail" type="email" placeholder="Email address" required>
-<input id="loginPassword" type="password" placeholder="Password" required>
-<button class="btn" type="submit">Login</button>
+<div id="authModal" class="modal hidden">
+<div class="modalbox">
+<div style="display:flex;justify-content:space-between">
+<h2 id="modalTitle">Login</h2>
+<button class="secondary" onclick="closeModal()">X</button>
+</div>
+<form id="authForm">
+<div id="nameField" class="hidden">
+<label>Full Name</label>
+<input id="authName" placeholder="Your Full Name">
+</div>
+<label>Email</label>
+<input id="authEmail" type="email" placeholder="Email Address" required>
+<label>Password</label>
+<input id="authPassword" type="password" placeholder="Password (minimum 6 characters)" required minlength="6">
+<button type="submit" id="authSubmit">Login</button>
 </form>
-<div class="small">New here? <a onclick="switchModal('loginModal','registerModal')">Create an account</a></div>
+<p id="authMsg"></p>
+<p class="small" id="switchText"></p>
 </div>
 </div>
 
-<div class="modal" id="registerModal">
-<div class="modal-box">
-<button class="close" onclick="closeModal('registerModal')">×</button>
-<h2>Create Account</h2>
-<p style="color:#aab4cc">Join APPNEXA to get started.</p>
-<form id="registerForm">
-<input id="registerName" placeholder="Full name" required>
-<input id="registerEmail" type="email" placeholder="Email address" required>
-<input id="registerPassword" type="password" placeholder="Create password (minimum 6 characters)" minlength="6" required>
-<button class="btn" type="submit">Create Account</button>
-</form>
-<div class="small">Already registered? <a onclick="switchModal('registerModal','loginModal')">Login</a></div>
-</div>
-</div>
-
-<div id="toast"></div>
+<footer>© 2026 APPNEXA. All rights reserved.</footer>
 
 <script>
 const SUPABASE_URL = "https://zvuolfslknuffursbevh.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_RTK5F45WAMnq4Rrwte2_Ng_qq-6zYFV";
 
-let db = null;
-if(window.supabase && SUPABASE_URL.startsWith("https://")){
-db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let authMode = "login";
+
+function openModal(mode){
+ authMode = mode;
+ document.getElementById("authModal").classList.remove("hidden");
+ document.getElementById("modalTitle").textContent = mode==="login"?"Login":"Create Account";
+ document.getElementById("authSubmit").textContent = mode==="login"?"Login":"Sign Up";
+ document.getElementById("nameField").classList.toggle("hidden",mode==="login");
+ document.getElementById("switchText").innerHTML = mode==="login"
+ ? 'New customer? <a href="#" onclick="openModal(\'signup\');return false">Create account</a>'
+ : 'Already registered? <a href="#" onclick="openModal(\'login\');return false">Login</a>';
+ document.getElementById("authMsg").textContent="";
 }
 
-document.getElementById("year").textContent=new Date().getFullYear();
-
-function openModal(id){document.getElementById(id).style.display="flex";}
-function closeModal(id){document.getElementById(id).style.display="none";}
-function switchModal(oldId,newId){closeModal(oldId);openModal(newId);}
-function showToast(message){
-const toast=document.getElementById("toast");
-toast.textContent=message;
-toast.style.display="block";
-setTimeout(()=>toast.style.display="none",4000);
+function closeModal(){
+ document.getElementById("authModal").classList.add("hidden");
 }
-function choosePlan(plan){
-document.getElementById("quotePlan").value=plan;
-document.getElementById("contact").scrollIntoView({behavior:"smooth"});
+
+document.getElementById("authForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ const msg=document.getElementById("authMsg");
+ const email=document.getElementById("authEmail").value.trim();
+ const password=document.getElementById("authPassword").value;
+ msg.textContent="Please wait...";
+
+ try{
+  if(authMode==="signup"){
+   const name=document.getElementById("authName").value.trim();
+   if(!name){msg.textContent="Please enter your name.";return;}
+   const {data,error}=await db.auth.signUp({
+    email,password,
+    options:{data:{full_name:name}}
+   });
+   if(error) throw error;
+   if(data.session){
+    msg.textContent="Account created successfully!";
+    closeModal();
+    await loadDashboard(data.session.user);
+   }else{
+    msg.textContent="Account created. Please verify your email using the confirmation link.";
+   }
+  }else{
+   const {data,error}=await db.auth.signInWithPassword({email,password});
+   if(error) throw error;
+   closeModal();
+   await loadDashboard(data.user);
+  }
+ }catch(error){
+  msg.textContent=error.message;
+ }
+});
+
+async function loadDashboard(user){
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+ document.getElementById("loginBtn").classList.add("hidden");
+ document.getElementById("signupBtn").classList.add("hidden");
+ document.getElementById("logoutBtn").classList.remove("hidden");
+ document.getElementById("userEmail").textContent="Email: "+user.email;
+ document.getElementById("userName").textContent="Name: "+(user.user_metadata?.full_name||"Customer");
+
+ const list=document.getElementById("projectsList");
+ list.textContent="Loading projects...";
+
+ const {data,error}=await db.from("projects")
+  .select("project_name,service,plan,status,created_at")
+  .eq("customer_id",user.id)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  list.textContent="Could not load projects: "+error.message;
+  return;
+ }
+ if(!data || data.length===0){
+  list.innerHTML="<p>No projects yet. Submit a quote request to get started.</p>";
+  return;
+ }
+ list.innerHTML="";
+ data.forEach(project=>{
+  const item=document.createElement("div");
+  item.className="status";
+  const name=document.createElement("h3");
+  name.textContent=project.project_name||project.service||"My Project";
+  const details=document.createElement("p");
+  details.textContent="Service: "+(project.service||"-")+" | Plan: "+(project.plan||"-");
+  const status=document.createElement("p");
+  status.textContent="Status: "+(project.status||"Pending");
+  item.append(name,details,status);
+  list.appendChild(item);
+ });
 }
-window.addEventListener("click",function(event){
-if(event.target.classList.contains("modal"))event.target.style.display="none";
+
+async function logout(){
+ await db.auth.signOut();
+ document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById("home").classList.remove("hidden");
+ document.getElementById("loginBtn").classList.remove("hidden");
+ document.getElementById("signupBtn").classList.remove("hidden");
+ document.getElementById("logoutBtn").classList.add("hidden");
+}
+
+function showHome(){
+ document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById("home").classList.remove("hidden");
+}
+
+document.getElementById("quoteForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+ const msg=document.getElementById("quoteMsg");
+ msg.textContent="Submitting...";
+
+ const lead={
+  name:document.getElementById("qname").value.trim(),
+  email:document.getElementById("qemail").value.trim(),
+  phone:document.getElementById("qphone").value.trim(),
+  service:document.getElementById("qservice").value,
+  message:document.getElementById("qmessage").value.trim()
+ };
+
+ const {error}=await db.from("leads").insert([lead]);
+ if(error){
+  msg.textContent="Unable to submit: "+error.message;
+ }else{
+  msg.textContent="Thank you! Your request has been submitted.";
+  document.getElementById("quoteForm").reset();
+ }
 });
 
-document.getElementById("registerForm").addEventListener("submit",async function(event){
-event.preventDefault();
-if(!db){showToast("Connection not ready. Please refresh and try again.");return;}
-const name=document.getElementById("registerName").value.trim();
-const email=document.getElementById("registerEmail").value.trim();
-const password=document.getElementById("registerPassword").value;
-const button=this.querySelector("button[type=submit]");
-button.disabled=true;button.textContent="Creating account...";
-try{
-const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name:name}}});
-if(error)throw error;
-closeModal("registerModal");this.reset();
-showToast(data.session?"Account created successfully.":"Account created. Please check your email to confirm registration.");
-}catch(error){showToast(error.message);}
-finally{button.disabled=false;button.textContent="Create Account";}
+db.auth.onAuthStateChange((event,session)=>{
+ if(session?.user && event==="SIGNED_IN"){
+  loadDashboard(session.user);
+ }
 });
 
-document.getElementById("loginForm").addEventListener("submit",async function(event){
-event.preventDefault();
-if(!db){showToast("Connection not ready. Please refresh and try again.");return;}
-const email=document.getElementById("loginEmail").value.trim();
-const password=document.getElementById("loginPassword").value;
-const button=this.querySelector("button[type=submit]");
-button.disabled=true;button.textContent="Logging in...";
-try{
-const {error}=await db.auth.signInWithPassword({email,password});
-if(error)throw error;
-closeModal("loginModal");this.reset();
-showToast("Login successful. Customer dashboard will be added in the next stage.");
-}catch(error){showToast(error.message);}
-finally{button.disabled=false;button.textContent="Login";}
-});
-
-document.getElementById("quoteForm").addEventListener("submit",async function(event){
-event.preventDefault();
-if(!db){showToast("Connection not ready. Please refresh and try again.");return;}
-const button=document.getElementById("quoteButton");
-const plan=document.getElementById("quotePlan").value;
-const message=document.getElementById("quoteMessage").value.trim();
-const finalMessage=plan?"Selected package: "+plan+". "+message:message;
-const lead={
-name:document.getElementById("quoteName").value.trim(),
-email:document.getElementById("quoteEmail").value.trim(),
-phone:document.getElementById("quotePhone").value.trim(),
-service:document.getElementById("quoteService").value,
-message:finalMessage
-};
-button.disabled=true;button.textContent="Submitting...";
-try{
-const {error}=await db.from("leads").insert([lead]);
-if(error)throw error;
-this.reset();showToast("Your enquiry has been submitted successfully!");
-}catch(error){showToast("Enquiry could not be submitted: "+error.message);}
-finally{button.disabled=false;button.textContent="Submit Project Enquiry";}
-});
+(async()=>{
+ const {data}=await db.auth.getSession();
+ if(data.session?.user){
+  await loadDashboard(data.session.user);
+ }
+})();
 </script>
 </body>
 </html>
