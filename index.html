@@ -636,4 +636,53 @@ function showHome(){
 
 document.getElementById("quoteForm").addEventListener("submit",async e=>{
  e.preventDefault();
- const msg=document.getElementById("quoteMsg")
+ const msg=document.getElementById("quoteMsg");
+ const btn=e.target.querySelector("button[type='submit']");
+ msg.textContent="Submitting...";
+ btn.disabled=true;
+
+ const lead={
+  name:document.getElementById("qname").value.trim(),
+  email:document.getElementById("qemail").value.trim(),
+  phone:document.getElementById("qphone").value.trim(),
+  service:document.getElementById("qservice").value,
+  message:document.getElementById("qmessage").value.trim()
+ };
+
+ try{
+  const {error}=await db.from("leads").insert([lead]);
+  if(error)throw error;
+
+  msg.textContent="Thank you! Your request has been submitted.";
+  e.target.reset();
+
+ }catch(err){
+  msg.textContent="Unable to submit: "+err.message;
+ }finally{
+  btn.disabled=false;
+ }
+});
+
+(async()=>{
+ try{
+  const {data,error}=await db.auth.getSession();
+
+  if(error)throw error;
+
+  if(data?.session?.user){
+   await loadUser(data.session.user);
+  }else{
+   updateHeader();
+   hideAll();
+   document.getElementById("home").classList.remove("hidden");
+  }
+ }catch(err){
+  console.error("APPNEXA startup error:",err);
+  updateHeader();
+  hideAll();
+  document.getElementById("home").classList.remove("hidden");
+ }
+})();
+</script>
+</body>
+</html>
