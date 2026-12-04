@@ -643,4 +643,171 @@ async function loadAdminData(){
  const previousCustomer=customerSelect.value;
  customerSelect.innerHTML="";
 
- const firstOption=document.createElement("opti
+const firstOption=document.createElement("option");
+firstOption.value="";
+firstOption.textContent="Select Customer";
+customerSelect.appendChild(firstOption);
+
+adminCustomers.forEach(c=>{
+ const op=document.createElement("option");
+ op.value=c.id;
+ op.textContent=(c.full_name||"Customer")+" ("+c.email+")";
+ customerSelect.appendChild(op);
+});
+if(previousCustomer) customerSelect.value=previousCustomer;
+
+const projectsBody=document.getElementById("adminProjects");
+projectsBody.innerHTML="";
+(projects.data||[]).forEach(p=>{
+ const row=document.createElement("tr");
+ addCell(row,p.project_name);
+ addCell(row,p.service);
+ addCell(row,p.customer_id);
+ const statusCell=addCell(row,"");
+ const select=makeSelect(projectStatuses,p.status);
+ statusCell.appendChild(select);
+ const actionCell=addCell(row,"");
+ const btn=document.createElement("button");
+ btn.textContent="Update";
+ btn.onclick=async()=>{
+  const {error}=await db.from("projects").update({status:select.value}).eq("id",p.id);
+  alert(error?error.message:"Project status updated.");
+  if(!error) await loadAdminData();
+ };
+ actionCell.appendChild(btn);
+ projectsBody.appendChild(row);
+});
+
+const leadsBody=document.getElementById("adminLeads");
+leadsBody.innerHTML="";
+(leads.data||[]).forEach(l=>{
+ const row=document.createElement("tr");
+ addCell(row,l.name);
+ addCell(row,l.email);
+ addCell(row,l.phone);
+ addCell(row,l.service);
+ addCell(row,l.message);
+ const statusCell=addCell(row,"");
+ const select=makeSelect([
+  {label:"New",value:"new"},
+  {label:"In Progress",value:"in_progress"},
+  {label:"Completed",value:"completed"},
+  {label:"Cancelled",value:"cancelled"}
+ ],l.status);
+ statusCell.appendChild(select);
+ const actionCell=addCell(row,"");
+ const btn=document.createElement("button");
+ btn.textContent="Update";
+ btn.onclick=async()=>{
+  const {error}=await db.from("leads").update({status:select.value}).eq("id",l.id);
+  alert(error?error.message:"Enquiry status updated.");
+  if(!error) await loadAdminData();
+ };
+ actionCell.appendChild(btn);
+ leadsBody.appendChild(row);
+});
+
+const paymentsBody=document.getElementById("adminPayments");
+paymentsBody.innerHTML="";
+(payments.data||[]).forEach(p=>{
+ const row=document.createElement("tr");
+ addCell(row,p.user_id);
+ addCell(row,p.plan);
+ addCell(row,(p.currency||"INR")+" "+(p.amount/100).toLocaleString("en-IN"));
+ addCell(row,p.razorpay_payment_id);
+ addCell(row,p.status);
+ paymentsBody.appendChild(row);
+});
+}
+
+document.getElementById("quoteForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const msg=document.getElementById("quoteMsg");
+ msg.textContent="Submitting...";
+ try{
+  const {error}=await db.from("leads").insert({
+   name:document.getElementById("qname").value.trim(),
+   email:document.getElementById("qemail").value.trim(),
+   phone:document.getElementById("qphone").value.trim(),
+   service:document.getElementById("qservice").value,
+   message:document.getElementById("qmessage").value.trim(),
+   status:"new"
+  });
+  if(error) throw error;
+  msg.textContent="Request submitted successfully!";
+  e.target.reset();
+ }catch(err){
+  msg.textContent="Error: "+err.message;
+ }
+});
+
+document.getElementById("createProjectForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const msg=document.getElementById("projectMessage");
+ msg.textContent="Creating project...";
+ try{
+  const {error}=await db.from("projects").insert({
+   customer_id:document.getElementById("projectCustomer").value,
+   project_name:document.getElementById("projectName").value.trim(),
+   service:document.getElementById("projectService").value,
+   plan:document.getElementById("projectPlan").value||null,
+   description:document.getElementById("projectDescription").value.trim(),
+   quoted_amount:document.getElementById("projectAmount").value?
+    Number(document.getElementById("projectAmount").value):null,
+   status:document.getElementById("projectStatus").value
+  });
+  if(error) throw error;
+  msg.textContent="Project created successfully!";
+  e.target.reset();
+  await loadAdminData();
+ }catch(err){
+  msg.textContent="Error: "+err.message;
+ }
+});
+
+function showHome(){
+ hideAll();
+ document.getElementById("home").classList.remove("hidden");
+}
+
+async function logout(){
+ await db.auth.signOut();
+ currentUser=null;
+ currentRole="customer";
+ updateHeader();
+ closeModal();
+ showHome();
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_IN" && session?.user){
+  setTimeout(()=>loadUser(session.user),0);
+ }
+ if(event==="SIGNED_OUT"){
+  currentUser=null;
+  currentRole="customer";
+  updateHeader();
+  showHome();
+ }
+});
+
+(async function initApp(){
+ hideAll();
+ updateHeader();
+ const {data,error}=await db.auth.getSession();
+ if(error){
+  document.getElementById("home").classList.remove("hidden");
+  console.error(error);
+  return;
+ }
+ if(data.session){
+  await loadUser(data.session.user);
+ }else{
+  showHome();
+ }
+})();
+</script>
+</body>
+</html>
+
+ 
