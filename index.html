@@ -24,6 +24,7 @@ p{color:#bdc7db;line-height:1.5}
 .price{font-size:27px;color:#a9b5ff;font-weight:bold}
 input,textarea,select{width:100%;padding:12px;margin:8px 0 14px;border-radius:7px;border:1px solid #35435f;background:#101a2d;color:white}
 textarea{min-height:90px}
+label{display:block;color:#bdc7db}
 .hidden{display:none!important}
 .modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:15px;z-index:10}
 .modalbox{background:#17223a;padding:24px;border-radius:14px;width:100%;max-width:420px}
@@ -51,6 +52,7 @@ a{color:#aebaff}
 </header>
 
 <main>
+
 <div id="home">
 <div class="hero">
 <h1>Build Your Digital Future</h1>
@@ -135,6 +137,59 @@ a{color:#aebaff}
 </div>
 </div>
 
+<!-- CREATE NEW PROJECT -->
+<div class="card">
+<h2>Create New Project</h2>
+<p>Select a registered customer and create a project for their account.</p>
+
+<form id="createProjectForm">
+<label>Select Customer</label>
+<select id="projectCustomer" required>
+<option value="">Loading customers...</option>
+</select>
+
+<label>Project Name</label>
+<input id="projectName" placeholder="Enter project name" required>
+
+<label>Service</label>
+<select id="projectService" required>
+<option value="">Select Service</option>
+<option>Website Development</option>
+<option>Android App Development</option>
+<option>E-commerce Website</option>
+<option>Automation</option>
+<option>Other</option>
+</select>
+
+<label>Plan</label>
+<select id="projectPlan">
+<option value="">Select Plan</option>
+<option>Starter</option>
+<option>Professional</option>
+<option>Premium</option>
+</select>
+
+<label>Project Description</label>
+<textarea id="projectDescription" placeholder="Enter project details"></textarea>
+
+<label>Quoted Amount (₹)</label>
+<input id="projectAmount" type="number" min="0" placeholder="Enter amount">
+
+<label>Project Status</label>
+<select id="projectStatus">
+<option value="pending">Pending</option>
+<option value="approved">Approved</option>
+<option value="in_progress">In Progress</option>
+<option value="testing">Testing</option>
+<option value="completed">Completed</option>
+<option value="cancelled">Cancelled</option>
+</select>
+
+<button type="submit" id="createProjectBtn">Create Project</button>
+<p id="projectMessage"></p>
+</form>
+</div>
+
 <div class="card">
 <h2>All Projects</h2>
 <div class="tablewrap">
@@ -190,6 +245,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
 let currentUser=null;
 let currentRole="customer";
+let adminCustomers=[];
 
 function openModal(mode){
  document.getElementById("authModal").classList.remove("hidden");
@@ -214,16 +270,13 @@ document.getElementById("authForm").addEventListener("submit",async e=>{
  const msg=document.getElementById("authMsg");
  const email=document.getElementById("authEmail").value.trim();
  const password=document.getElementById("authPassword").value;
-
  msg.textContent="Please wait...";
 
  try{
   if(mode==="signup"){
    const name=document.getElementById("authName").value.trim();
    const {data,error}=await db.auth.signUp({
-    email,
-    password,
-    options:{data:{full_name:name}}
+    email,password,options:{data:{full_name:name}}
    });
    if(error)throw error;
    if(data.session){
@@ -281,7 +334,6 @@ async function loadUser(user){
 async function showCustomer(){
  hideAll();
  document.getElementById("dashboard").classList.remove("hidden");
-
  document.getElementById("userEmail").textContent="Email: "+currentUser.email;
  document.getElementById("userName").textContent="Name: "+(currentUser.user_metadata?.full_name||"Customer");
 
@@ -289,7 +341,7 @@ async function showCustomer(){
  list.textContent="Loading projects...";
 
  const {data,error}=await db.from("projects")
-  .select("project_name,service,plan,status,created_at")
+  .select("project_name,service,plan,status,quoted_amount,description,created_at")
   .eq("customer_id",currentUser.id)
   .order("created_at",{ascending:false});
 
@@ -304,7 +356,6 @@ async function showCustomer(){
  }
 
  list.innerHTML="";
-
  data.forEach(p=>{
   const div=document.createElement("div");
   div.className="status";
@@ -316,9 +367,15 @@ async function showCustomer(){
   detail.textContent="Service: "+(p.service||"-")+" | Plan: "+(p.plan||"-");
 
   const status=document.createElement("p");
-  status.textContent="Status: "+(p.status||"Pending");
+  status.textContent="Status: "+(p.status||"pending").replaceAll("_"," ");
 
-  div.append(title,detail,status);
+  const amount=document.createElement("p");
+  amount.textContent="Quoted Amount: "+(p.quoted_amount==null?"Not specified":"₹"+p.quoted_amount);
+
+  const description=document.createElement("p");
+  description.textContent=p.description||"";
+
+  div.append(title,detail,status,amount,description);
   list.appendChild(div);
  });
 }
@@ -328,7 +385,6 @@ async function showAdmin(){
   alert("Admin access required.");
   return;
  }
-
  hideAll();
  document.getElementById("adminPanel").classList.remove("hidden");
  await loadAdminData();
@@ -343,7 +399,6 @@ function addCell(row,value){
 
 function makeSelect(options,currentValue){
  const select=document.createElement("select");
-
  options.forEach(item=>{
   const op=document.createElement("option");
   op.value=item.value;
@@ -353,9 +408,17 @@ function makeSelect(options,currentValue){
   }
   select.appendChild(op);
  });
-
  return select;
 }
+
+const projectStatuses=[
+ {label:"Pending",value:"pending"},
+ {label:"Approved",value:"approved"},
+ {label:"In Progress",value:"in_progress"},
+ {label:"Testing",value:"testing"},
+ {label:"Completed",value:"completed"},
+ {label:"Cancelled",value:"cancelled"}
+];
 
 async function loadAdminData(){
  const [profiles,projects,leads]=await Promise.all([
@@ -364,18 +427,42 @@ async function loadAdminData(){
   db.from("leads").select("id,name,email,phone,service,message,status")
  ]);
 
- document.getElementById("customerCount").textContent=
-  profiles.error?"Error":(profiles.data||[]).filter(x=>x.role!=="admin").length;
+ if(profiles.error)console.error("Profiles:",profiles.error);
+ if(projects.error)console.error("Projects:",projects.error);
+ if(leads.error)console.error("Leads:",leads.error);
 
+ adminCustomers=(profiles.data||[]).filter(x=>x.role!=="admin");
+
+ document.getElementById("customerCount").textContent=
+  profiles.error?"Error":adminCustomers.length;
  document.getElementById("projectCount").textContent=
   projects.error?"Error":(projects.data||[]).length;
-
  document.getElementById("leadCount").textContent=
   leads.error?"Error":(leads.data||[]).length;
 
+ // Fill customer dropdown
+ const customerSelect=document.getElementById("projectCustomer");
+ const previousCustomer=customerSelect.value;
+ customerSelect.innerHTML="";
+
+ const firstOption=document.createElement("option");
+ firstOption.value="";
+ firstOption.textContent="Select Customer";
+ customerSelect.appendChild(firstOption);
+
+ adminCustomers.forEach(customer=>{
+  const option=document.createElement("option");
+  option.value=customer.id;
+  option.textContent=(customer.full_name||"Customer")+" - "+customer.email;
+  customerSelect.appendChild(option);
+ });
+
+ if(adminCustomers.some(c=>c.id===previousCustomer)){
+  customerSelect.value=previousCustomer;
+ }
+
  const ct=document.getElementById("customersTable");
  ct.innerHTML="";
-
  if(profiles.error){
   ct.innerHTML="<tr><td colspan='3'>Unable to load customers.</td></tr>";
  }else if(!profiles.data.length){
@@ -392,7 +479,6 @@ async function loadAdminData(){
 
  const pt=document.getElementById("adminProjects");
  pt.innerHTML="";
-
  if(projects.error){
   pt.innerHTML="<tr><td colspan='5'>Unable to load projects.</td></tr>";
  }else if(!projects.data.length){
@@ -403,20 +489,10 @@ async function loadAdminData(){
    addCell(tr,p.project_name);
    addCell(tr,p.service);
    addCell(tr,p.customer_id);
-   addCell(tr,p.status);
+   addCell(tr,(p.status||"pending").replaceAll("_"," "));
 
    const td=document.createElement("td");
-
-   const select=document.createElement("select");
-   ["Pending","In Progress","Completed","On Hold","Cancelled"].forEach(s=>{
-    const op=document.createElement("option");
-    op.value=s;
-    op.textContent=s;
-    if(s.toLowerCase()===String(p.status||"pending").toLowerCase()){
-     op.selected=true;
-    }
-    select.appendChild(op);
-   });
+   const select=makeSelect(projectStatuses,p.status||"pending");
 
    const btn=document.createElement("button");
    btn.textContent="Save";
@@ -438,7 +514,6 @@ async function loadAdminData(){
  }else{
   leads.data.forEach(l=>{
    const tr=document.createElement("tr");
-
    addCell(tr,l.name);
    addCell(tr,l.email);
    addCell(tr,l.phone);
@@ -451,11 +526,9 @@ async function loadAdminData(){
     completed:"Completed",
     cancelled:"Cancelled"
    };
-
    addCell(tr,statusLabels[String(l.status||"new").toLowerCase()]||l.status);
 
    const td=document.createElement("td");
-
    const select=makeSelect([
     {label:"New",value:"new"},
     {label:"In Progress",value:"in_progress"},
@@ -473,6 +546,58 @@ async function loadAdminData(){
   });
  }
 }
+
+// CREATE PROJECT
+document.getElementById("createProjectForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ if(!currentUser||currentRole!=="admin"){
+  alert("Admin access required.");
+  return;
+ }
+
+ const msg=document.getElementById("projectMessage");
+ const btn=document.getElementById("createProjectBtn");
+
+ const project={
+  customer_id:document.getElementById("projectCustomer").value,
+  project_name:document.getElementById("projectName").value.trim(),
+  service:document.getElementById("projectService").value,
+  plan:document.getElementById("projectPlan").value||null,
+  description:document.getElementById("projectDescription").value.trim()||null,
+  quoted_amount:document.getElementById("projectAmount").value===""?null:Number(document.getElementById("projectAmount").value),
+  status:document.getElementById("projectStatus").value
+ };
+
+ if(!project.customer_id){
+  msg.textContent="Please select a customer.";
+  return;
+ }
+
+ if(project.quoted_amount!==null && (!Number.isFinite(project.quoted_amount)||project.quoted_amount<0)){
+  msg.textContent="Please enter a valid amount.";
+  return;
+ }
+
+ btn.disabled=true;
+ btn.textContent="Creating...";
+ msg.textContent="Please wait...";
+
+ try{
+  const {error}=await db.from("projects").insert([project]);
+  if(error)throw error;
+
+  msg.textContent="Project created successfully!";
+  e.target.reset();
+  await loadAdminData();
+
+ }catch(err){
+  msg.textContent="Project creation failed: "+err.message;
+ }finally{
+  btn.disabled=false;
+  btn.textContent="Create Project";
+ }
+});
 
 async function updateStatus(table,id,status,button){
  button.disabled=true;
@@ -511,49 +636,4 @@ function showHome(){
 
 document.getElementById("quoteForm").addEventListener("submit",async e=>{
  e.preventDefault();
-
- const msg=document.getElementById("quoteMsg");
- const btn=e.target.querySelector("button[type='submit']");
- msg.textContent="Submitting...";
- btn.disabled=true;
-
- const lead={
-  name:document.getElementById("qname").value.trim(),
-  email:document.getElementById("qemail").value.trim(),
-  phone:document.getElementById("qphone").value.trim(),
-  service:document.getElementById("qservice").value,
-  message:document.getElementById("qmessage").value.trim()
- };
-
- try{
-  const {error}=await db.from("leads").insert([lead]);
-  if(error)throw error;
-
-  msg.textContent="Thank you! Your request has been submitted.";
-  e.target.reset();
-
- }catch(err){
-  msg.textContent="Unable to submit: "+err.message;
- }finally{
-  btn.disabled=false;
- }
-});
-
-(async()=>{
- const {data,error}=await db.auth.getSession();
-
- if(error){
-  console.error(error);
- }
-
- if(data?.session?.user){
-  await loadUser(data.session.user);
- }else{
-  updateHeader();
-  hideAll();
-  document.getElementById("home").classList.remove("hidden");
- }
-})();
-</script>
-</body>
-</html>
+ const msg=document.getElementById("quoteMsg")
