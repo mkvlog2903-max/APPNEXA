@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,6 +7,7 @@
 <meta name="theme-color" content="#0F131E">
 <title>APPNEXA | Digital Solutions</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#0b1020;color:white}
@@ -73,11 +75,31 @@ a{color:#aebaff}
 <section>
 <h2>Our Packages</h2>
 <div class="grid">
-<div class="card"><h3>Starter</h3><div class="price">₹4,999</div><p>Basic website development.</p></div>
-<div class="card"><h3>Professional</h3><div class="price">₹9,999</div><p>Advanced business website.</p></div>
-<div class="card"><h3>Premium</h3><div class="price">₹19,999</div><p>Custom digital solution.</p></div>
+
+<div class="card">
+<h3>Starter</h3>
+<div class="price">₹4,999</div>
+<p>Basic website development.</p>
+<button onclick="buyPlan('Starter')">Pay Now</button>
 </div>
-<p class="small">Final pricing depends on project requirements.</p>
+
+<div class="card">
+<h3>Professional</h3>
+<div class="price">₹9,999</div>
+<p>Advanced business website.</p>
+<button onclick="buyPlan('Professional')">Pay Now</button>
+</div>
+
+<div class="card">
+<h3>Premium</h3>
+<div class="price">₹19,999</div>
+<p>Custom digital solution.</p>
+<button onclick="buyPlan('Premium')">Pay Now</button>
+</div>
+
+</div>
+<p class="small">Final pricing depends on project requirements. Confirm project scope before payment.</p>
+<p id="paymentMessage"></p>
 </section>
 
 <section id="contact">
@@ -110,10 +132,17 @@ a{color:#aebaff}
 <p id="userEmail"></p>
 <p id="userName"></p>
 </div>
+
 <div class="card">
 <h2>My Projects</h2>
 <div id="projectsList">Loading...</div>
 </div>
+
+<div class="card">
+<h2>My Payments</h2>
+<div id="myPayments">Loading...</div>
+</div>
+
 <button class="secondary" onclick="showHome()">Back to Website</button>
 </div>
 
@@ -132,16 +161,13 @@ a{color:#aebaff}
 <div class="tablewrap">
 <table>
 <thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead>
-<tbody id="customersTable"><tr><td colspan="3">Loading...</td></tr></tbody>
+<tbody id="customersTable"></tbody>
 </table>
 </div>
 </div>
 
-<!-- CREATE NEW PROJECT -->
 <div class="card">
 <h2>Create New Project</h2>
-<p>Select a registered customer and create a project for their account.</p>
-
 <form id="createProjectForm">
 <label>Select Customer</label>
 <select id="projectCustomer" required>
@@ -195,7 +221,7 @@ a{color:#aebaff}
 <div class="tablewrap">
 <table>
 <thead><tr><th>Project</th><th>Service</th><th>Customer ID</th><th>Status</th><th>Action</th></tr></thead>
-<tbody id="adminProjects"><tr><td colspan="5">Loading...</td></tr></tbody>
+<tbody id="adminProjects"></tbody>
 </table>
 </div>
 </div>
@@ -205,7 +231,17 @@ a{color:#aebaff}
 <div class="tablewrap">
 <table>
 <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Service</th><th>Message</th><th>Status</th><th>Action</th></tr></thead>
-<tbody id="adminLeads"><tr><td colspan="7">Loading...</td></tr></tbody>
+<tbody id="adminLeads"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h2>All Payments</h2>
+<div class="tablewrap">
+<table>
+<thead><tr><th>Customer ID</th><th>Plan</th><th>Amount</th><th>Payment ID</th><th>Status</th></tr></thead>
+<tbody id="adminPayments"></tbody>
 </table>
 </div>
 </div>
@@ -241,11 +277,21 @@ a{color:#aebaff}
 <script>
 const SUPABASE_URL="https://zvuolfslknuffursbevh.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_RTK5F45WAMnq4Rrwte2_Ng_qq-6zYFV";
+
+const CREATE_ORDER_URL=SUPABASE_URL+"/functions/v1/create--razorpay-order";
+const VERIFY_PAYMENT_URL=SUPABASE_URL+"/functions/v1/Verify-razorpay-paymentnt";
+
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 
 let currentUser=null;
 let currentRole="customer";
 let adminCustomers=[];
+
+const plans={
+ Starter:4999,
+ Professional:9999,
+ Premium:19999
+};
 
 function openModal(mode){
  document.getElementById("authModal").classList.remove("hidden");
@@ -271,7 +317,6 @@ document.getElementById("authForm").addEventListener("submit",async e=>{
  const email=document.getElementById("authEmail").value.trim();
  const password=document.getElementById("authPassword").value;
  msg.textContent="Please wait...";
-
  try{
   if(mode==="signup"){
    const name=document.getElementById("authName").value.trim();
@@ -347,37 +392,192 @@ async function showCustomer(){
 
  if(error){
   list.textContent="Could not load projects: "+error.message;
+ }else if(!data.length){
+  list.textContent="No projects yet. Submit a quote request to get started.";
+ }else{
+  list.innerHTML="";
+  data.forEach(p=>{
+   const div=document.createElement("div");
+   div.className="status";
+   const title=document.createElement("h3");
+   title.textContent=p.project_name||p.service||"My Project";
+   const detail=document.createElement("p");
+   detail.textContent="Service: "+(p.service||"-")+" | Plan: "+(p.plan||"-");
+   const status=document.createElement("p");
+   status.textContent="Status: "+(p.status||"pending").replaceAll("_"," ");
+   const amount=document.createElement("p");
+   amount.textContent="Quoted Amount: "+(p.quoted_amount==null?"Not specified":"₹"+p.quoted_amount);
+   const description=document.createElement("p");
+   description.textContent=p.description||"";
+   div.append(title,detail,status,amount,description);
+   list.appendChild(div);
+  });
+ }
+
+ await loadMyPayments();
+}
+
+async function loadMyPayments(){
+ const box=document.getElementById("myPayments");
+ box.textContent="Loading payments...";
+
+ const {data,error}=await db.from("payments")
+  .select("plan,amount,currency,status,razorpay_payment_id,created_at")
+  .eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  box.textContent="Could not load payments: "+error.message;
   return;
  }
 
  if(!data.length){
-  list.textContent="No projects yet. Submit a quote request to get started.";
+  box.textContent="No payments recorded yet.";
   return;
  }
 
- list.innerHTML="";
+ box.innerHTML="";
  data.forEach(p=>{
   const div=document.createElement("div");
   div.className="status";
-
   const title=document.createElement("h3");
-  title.textContent=p.project_name||p.service||"My Project";
-
-  const detail=document.createElement("p");
-  detail.textContent="Service: "+(p.service||"-")+" | Plan: "+(p.plan||"-");
-
+  title.textContent=p.plan+" - "+p.currency+" "+(p.amount/100).toLocaleString("en-IN");
   const status=document.createElement("p");
-  status.textContent="Status: "+(p.status||"pending").replaceAll("_"," ");
-
-  const amount=document.createElement("p");
-  amount.textContent="Quoted Amount: "+(p.quoted_amount==null?"Not specified":"₹"+p.quoted_amount);
-
-  const description=document.createElement("p");
-  description.textContent=p.description||"";
-
-  div.append(title,detail,status,amount,description);
-  list.appendChild(div);
+  status.textContent="Status: "+p.status;
+  const id=document.createElement("p");
+  id.textContent="Payment ID: "+p.razorpay_payment_id;
+  div.append(title,status,id);
+  box.appendChild(div);
  });
+}
+
+async function buyPlan(plan){
+ if(!currentUser){
+  alert("Please login or create an account before payment.");
+  openModal("login");
+  return;
+ }
+
+ if(!plans[plan]){
+  alert("Invalid plan.");
+  return;
+ }
+
+ if(!window.Razorpay){
+  alert("Razorpay Checkout could not load. Please refresh the page.");
+  return;
+ }
+
+ const msg=document.getElementById("paymentMessage");
+ msg.textContent="Creating secure payment order...";
+
+ try{
+  const {data:sessionData,error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+
+  const session=sessionData.session;
+  if(!session){
+   throw new Error("Your login session expired. Please login again.");
+  }
+
+  const orderResponse=await fetch(CREATE_ORDER_URL,{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "Authorization":"Bearer "+session.access_token,
+    "apikey":SUPABASE_ANON_KEY
+   },
+   body:JSON.stringify({plan})
+  });
+
+  const order=await orderResponse.json();
+
+  if(!orderResponse.ok){
+   throw new Error(order.error||"Could not create payment order.");
+  }
+
+  if(!order.order_id||!order.key_id){
+   throw new Error("Invalid order response.");
+  }
+
+  msg.textContent="Opening secure Razorpay Checkout...";
+
+  const options={
+   key:order.key_id,
+   amount:order.amount,
+   currency:order.currency,
+   name:"APPNEXA",
+   description:plan+" Plan",
+   order_id:order.order_id,
+   prefill:{
+    name:currentUser.user_metadata?.full_name||"",
+    email:currentUser.email||""
+   },
+   theme:{color:"#655cff"},
+
+   handler:async function(response){
+    msg.textContent="Payment received. Verifying securely...";
+
+    try{
+     const {data:latestSession,error:latestError}=await db.auth.getSession();
+     if(latestError)throw latestError;
+     if(!latestSession.session)throw new Error("Please login again to verify payment.");
+
+     const verifyResponse=await fetch(VERIFY_PAYMENT_URL,{
+      method:"POST",
+      headers:{
+       "Content-Type":"application/json",
+       "Authorization":"Bearer "+latestSession.session.access_token,
+       "apikey":SUPABASE_ANON_KEY
+      },
+      body:JSON.stringify({
+       razorpay_order_id:response.razorpay_order_id,
+       razorpay_payment_id:response.razorpay_payment_id,
+       razorpay_signature:response.razorpay_signature
+      })
+     });
+
+     const result=await verifyResponse.json();
+
+     if(!verifyResponse.ok||!result.verified){
+      throw new Error(result.error||"Payment verification failed.");
+     }
+
+     msg.textContent="Payment verified and saved successfully!";
+     alert("Payment successful and verified. Thank you for choosing APPNEXA!");
+
+     if(currentRole==="customer"){
+      await showCustomer();
+     }else if(currentRole==="admin"){
+      await showAdmin();
+     }
+
+    }catch(err){
+     console.error("Payment verification error:",err);
+     msg.textContent="Payment received, but verification needs attention. Please contact APPNEXA with Payment ID: "+response.razorpay_payment_id;
+     alert(msg.textContent);
+    }
+   },
+
+   modal:{
+    ondismiss:function(){
+     msg.textContent="Checkout closed. No successful payment was confirmed.";
+    }
+   }
+  };
+
+  const checkout=new Razorpay(options);
+  checkout.on("payment.failed",function(response){
+   const reason=response.error?.description||"Payment failed.";
+   msg.textContent=reason;
+   alert(reason);
+  });
+  checkout.open();
+
+ }catch(err){
+  console.error("Checkout error:",err);
+  msg.textContent="Payment could not start: "+err.message;
+ }
 }
 
 async function showAdmin(){
@@ -421,268 +621,26 @@ const projectStatuses=[
 ];
 
 async function loadAdminData(){
- const [profiles,projects,leads]=await Promise.all([
+ const [profiles,projects,leads,payments]=await Promise.all([
   db.from("profiles").select("id,full_name,email,role"),
   db.from("projects").select("id,project_name,service,customer_id,status"),
-  db.from("leads").select("id,name,email,phone,service,message,status")
+  db.from("leads").select("id,name,email,phone,service,message,status"),
+  db.from("payments").select("user_id,plan,amount,currency,razorpay_payment_id,status")
  ]);
 
  if(profiles.error)console.error("Profiles:",profiles.error);
  if(projects.error)console.error("Projects:",projects.error);
  if(leads.error)console.error("Leads:",leads.error);
+ if(payments.error)console.error("Payments:",payments.error);
 
  adminCustomers=(profiles.data||[]).filter(x=>x.role!=="admin");
 
- document.getElementById("customerCount").textContent=
-  profiles.error?"Error":adminCustomers.length;
- document.getElementById("projectCount").textContent=
-  projects.error?"Error":(projects.data||[]).length;
- document.getElementById("leadCount").textContent=
-  leads.error?"Error":(leads.data||[]).length;
+ document.getElementById("customerCount").textContent=profiles.error?"Error":adminCustomers.length;
+ document.getElementById("projectCount").textContent=projects.error?"Error":(projects.data||[]).length;
+ document.getElementById("leadCount").textContent=leads.error?"Error":(leads.data||[]).length;
 
- // Fill customer dropdown
  const customerSelect=document.getElementById("projectCustomer");
  const previousCustomer=customerSelect.value;
  customerSelect.innerHTML="";
 
- const firstOption=document.createElement("option");
- firstOption.value="";
- firstOption.textContent="Select Customer";
- customerSelect.appendChild(firstOption);
-
- adminCustomers.forEach(customer=>{
-  const option=document.createElement("option");
-  option.value=customer.id;
-  option.textContent=(customer.full_name||"Customer")+" - "+customer.email;
-  customerSelect.appendChild(option);
- });
-
- if(adminCustomers.some(c=>c.id===previousCustomer)){
-  customerSelect.value=previousCustomer;
- }
-
- const ct=document.getElementById("customersTable");
- ct.innerHTML="";
- if(profiles.error){
-  ct.innerHTML="<tr><td colspan='3'>Unable to load customers.</td></tr>";
- }else if(!profiles.data.length){
-  ct.innerHTML="<tr><td colspan='3'>No customers found.</td></tr>";
- }else{
-  profiles.data.forEach(p=>{
-   const tr=document.createElement("tr");
-   addCell(tr,p.full_name);
-   addCell(tr,p.email);
-   addCell(tr,p.role);
-   ct.appendChild(tr);
-  });
- }
-
- const pt=document.getElementById("adminProjects");
- pt.innerHTML="";
- if(projects.error){
-  pt.innerHTML="<tr><td colspan='5'>Unable to load projects.</td></tr>";
- }else if(!projects.data.length){
-  pt.innerHTML="<tr><td colspan='5'>No projects found.</td></tr>";
- }else{
-  projects.data.forEach(p=>{
-   const tr=document.createElement("tr");
-   addCell(tr,p.project_name);
-   addCell(tr,p.service);
-   addCell(tr,p.customer_id);
-   addCell(tr,(p.status||"pending").replaceAll("_"," "));
-
-   const td=document.createElement("td");
-   const select=makeSelect(projectStatuses,p.status||"pending");
-
-   const btn=document.createElement("button");
-   btn.textContent="Save";
-   btn.onclick=()=>updateStatus("projects",p.id,select.value,btn);
-
-   td.append(select,btn);
-   tr.appendChild(td);
-   pt.appendChild(tr);
-  });
- }
-
- const lt=document.getElementById("adminLeads");
- lt.innerHTML="";
-
- if(leads.error){
-  lt.innerHTML="<tr><td colspan='7'>Unable to load enquiries.</td></tr>";
- }else if(!leads.data.length){
-  lt.innerHTML="<tr><td colspan='7'>No enquiries found.</td></tr>";
- }else{
-  leads.data.forEach(l=>{
-   const tr=document.createElement("tr");
-   addCell(tr,l.name);
-   addCell(tr,l.email);
-   addCell(tr,l.phone);
-   addCell(tr,l.service);
-   addCell(tr,l.message);
-
-   const statusLabels={
-    new:"New",
-    in_progress:"In Progress",
-    completed:"Completed",
-    cancelled:"Cancelled"
-   };
-   addCell(tr,statusLabels[String(l.status||"new").toLowerCase()]||l.status);
-
-   const td=document.createElement("td");
-   const select=makeSelect([
-    {label:"New",value:"new"},
-    {label:"In Progress",value:"in_progress"},
-    {label:"Completed",value:"completed"},
-    {label:"Cancelled",value:"cancelled"}
-   ],l.status||"new");
-
-   const btn=document.createElement("button");
-   btn.textContent="Save";
-   btn.onclick=()=>updateStatus("leads",l.id,select.value,btn);
-
-   td.append(select,btn);
-   tr.appendChild(td);
-   lt.appendChild(tr);
-  });
- }
-}
-
-// CREATE PROJECT
-document.getElementById("createProjectForm").addEventListener("submit",async e=>{
- e.preventDefault();
-
- if(!currentUser||currentRole!=="admin"){
-  alert("Admin access required.");
-  return;
- }
-
- const msg=document.getElementById("projectMessage");
- const btn=document.getElementById("createProjectBtn");
-
- const project={
-  customer_id:document.getElementById("projectCustomer").value,
-  project_name:document.getElementById("projectName").value.trim(),
-  service:document.getElementById("projectService").value,
-  plan:document.getElementById("projectPlan").value||null,
-  description:document.getElementById("projectDescription").value.trim()||null,
-  quoted_amount:document.getElementById("projectAmount").value===""?null:Number(document.getElementById("projectAmount").value),
-  status:document.getElementById("projectStatus").value
- };
-
- if(!project.customer_id){
-  msg.textContent="Please select a customer.";
-  return;
- }
-
- if(project.quoted_amount!==null && (!Number.isFinite(project.quoted_amount)||project.quoted_amount<0)){
-  msg.textContent="Please enter a valid amount.";
-  return;
- }
-
- btn.disabled=true;
- btn.textContent="Creating...";
- msg.textContent="Please wait...";
-
- try{
-  const {error}=await db.from("projects").insert([project]);
-  if(error)throw error;
-
-  msg.textContent="Project created successfully!";
-  e.target.reset();
-  await loadAdminData();
-
- }catch(err){
-  msg.textContent="Project creation failed: "+err.message;
- }finally{
-  btn.disabled=false;
-  btn.textContent="Create Project";
- }
-});
-
-async function updateStatus(table,id,status,button){
- button.disabled=true;
- button.textContent="Saving...";
-
- try{
-  const {error}=await db.from(table)
-   .update({status:status})
-   .eq("id",id);
-
-  if(error)throw error;
-
-  button.textContent="Saved";
-  await loadAdminData();
-
- }catch(err){
-  alert("Update failed: "+err.message);
-  button.disabled=false;
-  button.textContent="Save";
- }
-}
-
-async function logout(){
- await db.auth.signOut();
- currentUser=null;
- currentRole="customer";
- updateHeader();
- hideAll();
- document.getElementById("home").classList.remove("hidden");
-}
-
-function showHome(){
- hideAll();
- document.getElementById("home").classList.remove("hidden");
-}
-
-document.getElementById("quoteForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const msg=document.getElementById("quoteMsg");
- const btn=e.target.querySelector("button[type='submit']");
- msg.textContent="Submitting...";
- btn.disabled=true;
-
- const lead={
-  name:document.getElementById("qname").value.trim(),
-  email:document.getElementById("qemail").value.trim(),
-  phone:document.getElementById("qphone").value.trim(),
-  service:document.getElementById("qservice").value,
-  message:document.getElementById("qmessage").value.trim()
- };
-
- try{
-  const {error}=await db.from("leads").insert([lead]);
-  if(error)throw error;
-
-  msg.textContent="Thank you! Your request has been submitted.";
-  e.target.reset();
-
- }catch(err){
-  msg.textContent="Unable to submit: "+err.message;
- }finally{
-  btn.disabled=false;
- }
-});
-
-(async()=>{
- try{
-  const {data,error}=await db.auth.getSession();
-
-  if(error)throw error;
-
-  if(data?.session?.user){
-   await loadUser(data.session.user);
-  }else{
-   updateHeader();
-   hideAll();
-   document.getElementById("home").classList.remove("hidden");
-  }
- }catch(err){
-  console.error("APPNEXA startup error:",err);
-  updateHeader();
-  hideAll();
-  document.getElementById("home").classList.remove("hidden");
- }
-})();
-</script>
-</body>
-</html>
+ const firstOption=document.createElement("opti
